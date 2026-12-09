@@ -1,0 +1,567 @@
+/* 100% Scoped Styles — strictly prefixed under .artemis-root / .artemis-* (zero global selectors) */
+
+.artemis-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050406;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+  color: #f3ebdc;
+  line-height: 1.4;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.artemis-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Aspect-ratio cinematic letterbox / pillarbox overlay (never mutates WebGL canvas dimensions) */
+.artemis-aspect-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 6;
+}
+
+.artemis-aspect-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: width 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    height 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 320ms ease;
+  border: 1px solid transparent;
+  box-shadow: 0 0 0 0 rgba(5, 4, 6, 0);
+  box-sizing: border-box;
+}
+
+.artemis-aspect-frame.artemis-aspect-16-9 {
+  width: min(100%, calc(100vh * 16 / 9));
+  height: min(100%, calc(100vw * 9 / 16));
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
+  border-color: rgba(232, 209, 168, 0.36);
+  box-shadow: 0 0 0 200vmax rgba(5, 4, 6, 0.92);
+}
+
+.artemis-aspect-frame.artemis-aspect-9-16 {
+  height: min(100%, calc(100vw * 16 / 9));
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 9 / 16;
+  border-color: rgba(232, 209, 168, 0.42);
+  box-shadow: 0 0 0 200vmax rgba(5, 4, 6, 0.94);
+}
+
+/* Zone 1: Viewport Viewfinder Frame (1px hairline inset 14px + 14x14px L-brackets) */
+.artemis-viewfinder {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(255, 240, 215, 0.12);
+  pointer-events: none;
+  z-index: 15;
+  box-sizing: border-box;
+}
+
+.artemis-bracket {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.artemis-bracket-tl {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid rgba(255, 240, 215, 0.36);
+  border-left: 1.5px solid rgba(255, 240, 215, 0.36);
+}
+
+.artemis-bracket-tr {
+  top: -1px;
+  right: -1px;
+  border-top: 1.5px solid rgba(255, 240, 215, 0.36);
+  border-right: 1.5px solid rgba(255, 240, 215, 0.36);
+}
+
+.artemis-bracket-bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom: 1.5px solid rgba(255, 240, 215, 0.36);
+  border-left: 1.5px solid rgba(255, 240, 215, 0.36);
+}
+
+.artemis-bracket-br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1.5px solid rgba(255, 240, 215, 0.36);
+  border-right: 1.5px solid rgba(255, 240, 215, 0.36);
+}
+
+/* Center Gaze Reticle — strictly aligned to camera forward ray (0, 0) */
+.artemis-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.artemis-reticle.artemis-reticle-visible {
+  opacity: 1;
+}
+
+.artemis-reticle-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(248, 238, 218, 0.72);
+  box-shadow: 0 0 0 1.5px rgba(8, 7, 6, 0.55), 0 0 6px rgba(242, 201, 125, 0.35);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.artemis-reticle-ring {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(242, 201, 125, 0);
+  transform: scale(0.45);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.artemis-reticle.artemis-reticle-locked .artemis-reticle-dot {
+  background: rgba(255, 245, 224, 0.88);
+}
+
+.artemis-reticle.artemis-reticle-active .artemis-reticle-dot {
+  background: #f2c97d;
+  transform: scale(1.15);
+  box-shadow: 0 0 0 1px rgba(8, 7, 6, 0.5), 0 0 10px rgba(242, 201, 125, 0.85);
+}
+
+.artemis-reticle.artemis-reticle-active .artemis-reticle-ring {
+  border-color: rgba(242, 201, 125, 0.88);
+  transform: scale(1);
+  box-shadow: 0 0 12px rgba(242, 201, 125, 0.35);
+}
+
+/* Main HUD Overlay — pointer-events isolated */
+.artemis-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 28px 24px;
+  box-sizing: border-box;
+}
+
+.artemis-top-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Zone 2: Top-Left Circular Medallion Emblem + Vietnamese Title */
+.artemis-emblem {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 10px;
+  background: rgba(13, 12, 11, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 238, 210, 0.12);
+}
+
+.artemis-medallion {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 209, 168, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(232, 209, 168, 0.06);
+}
+
+.artemis-emblem-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.artemis-eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.38;
+  color: #e8d1a8;
+  margin: 0;
+}
+
+.artemis-title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.38;
+  color: #f3ebdc;
+  margin: 0;
+}
+
+/* Zone 3: Top-Right Control Cluster */
+.artemis-top-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.artemis-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  background: rgba(13, 12, 11, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 238, 210, 0.14);
+  color: #f3ebdc;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+
+.artemis-pill:hover {
+  background: rgba(118, 76, 42, 0.36);
+  border-color: rgba(226, 178, 120, 0.45);
+  color: #f7e7ce;
+}
+
+.artemis-pill:focus {
+  outline: none;
+}
+
+.artemis-pill:focus-visible {
+  outline: 1.5px solid rgba(226, 178, 120, 0.85);
+  outline-offset: 2px;
+}
+
+.artemis-pill:active {
+  transform: translateY(1px);
+}
+
+.artemis-pill.artemis-active {
+  background: rgba(118, 76, 42, 0.62);
+  border-color: rgba(226, 178, 120, 0.65);
+  color: #f7e7ce;
+}
+
+.artemis-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(255, 238, 210, 0.08);
+  border: 1px solid rgba(232, 209, 168, 0.28);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: #e8d1a8;
+  box-sizing: border-box;
+}
+
+/* Zone 4: Bottom-Center Contextual Hover Pill + Two-Tier Command Dock */
+.artemis-bottom-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* Contextual Hover Pill floating 18px above dock */
+.artemis-hover-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(13, 12, 11, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 178, 120, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  color: #f7e7ce;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.artemis-hover-pill.artemis-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.artemis-hover-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f2c97d;
+  box-shadow: 0 0 8px rgba(242, 201, 125, 0.85);
+  flex-shrink: 0;
+}
+
+/* Two-Tier Command Dock */
+.artemis-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: min(860px, 100%);
+  border-radius: 12px;
+  background: rgba(13, 12, 11, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 238, 210, 0.14);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+/* Upper Status Ribbon */
+.artemis-status-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(255, 238, 210, 0.1);
+  font-size: 12px;
+  line-height: 1.42;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.artemis-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f2c97d;
+  box-shadow: 0 0 8px rgba(242, 201, 125, 0.85);
+  flex-shrink: 0;
+}
+
+.artemis-status-mode {
+  font-weight: 600;
+  color: #f3ebdc;
+}
+
+.artemis-status-divider {
+  color: rgba(232, 209, 168, 0.35);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.artemis-status-detail {
+  color: #a89b86;
+  transition: color 180ms ease;
+}
+
+.artemis-status-detail.artemis-toast-active {
+  color: #f7e7ce;
+}
+
+/* Lower Mode Switcher Row */
+.artemis-dock-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 10px;
+}
+
+.artemis-dock-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #d6cbb7;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+
+.artemis-dock-btn:hover {
+  background: rgba(118, 76, 42, 0.32);
+  border-color: rgba(226, 178, 120, 0.35);
+  color: #f7e7ce;
+}
+
+.artemis-dock-btn:focus {
+  outline: none;
+}
+
+.artemis-dock-btn:focus-visible {
+  outline: 1.5px solid rgba(226, 178, 120, 0.85);
+  outline-offset: 2px;
+}
+
+.artemis-dock-btn:active {
+  transform: translateY(1px);
+}
+
+.artemis-dock-btn.artemis-active {
+  background: rgba(118, 76, 42, 0.62);
+  border-color: rgba(226, 178, 120, 0.65);
+  color: #f7e7ce;
+}
+
+.artemis-dock-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 238, 210, 0.14);
+  margin: 0 2px;
+}
+
+.artemis-dock-reset {
+  color: #a89b86;
+  padding: 6px 9px;
+}
+
+.artemis-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+/* Vietnamese Hidden Greeting Card Reader Modal */
+.artemis-card-modal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 4, 6, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 30;
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.artemis-card-modal.artemis-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.artemis-card-sheet {
+  position: relative;
+  max-width: 430px;
+  width: calc(100% - 40px);
+  padding: 28px 30px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #f8f0e0 0%, #e9d8b9 100%);
+  color: #422e20;
+  border: 2px solid #bf9245;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  text-align: center;
+}
+
+.artemis-card-title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #6b2028;
+  margin: 0 0 12px 0;
+}
+
+.artemis-card-body {
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 0 0 12px 0;
+  color: #4a3525;
+}
+
+.artemis-card-sig {
+  font-size: 13px;
+  font-weight: 500;
+  color: #7c5a2f;
+  margin: 0 0 22px 0;
+}
+
+.artemis-card-close {
+  appearance: none;
+  border: 1px solid #8a6225;
+  background: #6b2028;
+  color: #f8eed9;
+  padding: 8px 20px;
+  border-radius: 7px;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.artemis-card-close:hover {
+  background: #842832;
+}
